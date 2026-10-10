@@ -62,7 +62,7 @@ The original Unitree SDK, URDF and compiled libraries are external dependencies 
 - Ubuntu 20.04, ROS Noetic, Gazebo, Python 3 and a built [Unitree z1_ros workspace](https://github.com/unitreerobotics/z1_ros).
 - Python modules: numpy, matplotlib, pybind11 and setuptools. The ROS Python modules come from the sourced Noetic environment.
 - The Pinocchio comparison additionally requires pinocchio and the z1_controller package, including config/z1.urdf.
-- The real-arm scripts additionally require a working z1_controller and the z1_sdk Python interface (unitree_arm_interface) built in the Unitree workspace.
+- The real-arm scripts require a compatible standalone Unitree z1_controller/z1_sdk pair exposing ArmInterface, plus Python rospkg. See [Real-arm experiments](#real-arm-experiments) for dependencies and startup commands.
 
 The examples below assume the Unitree workspace is at ~/z1_ws and this repository is at ~/MCN_ComputedTorque. Change those paths for your machine. No Z1 SDK files need to be copied into this repository.
 
@@ -143,4 +143,15 @@ The included data/simulation/MCN_CT_tracking_tau.csv contains recorded time, ref
 
 ## Real-arm experiments
 
-MCN_CT_lowcmd_real.py uses the external z1_sdk/lib/unitree_arm_interface extension and sends computed torque through LowCmd. MCN_CT_highcmd_real.py uses the same interface for a HighCmd baseline. Both require the Unitree real-arm controller to be running and the arm to be ready. Consult each script's command-line help and verify its parameters on the target arm before operation.
+Dependencies: compatible standalone [z1_controller](https://github.com/unitreerobotics/z1_controller) and [z1_sdk](https://github.com/unitreerobotics/z1_sdk) with `unitree_arm_interface.ArmInterface`, ROS Noetic, `numpy`, `matplotlib` and `rospkg`.
+Follow the [Unitree SDK operation guide](https://support.unitree.com/home/zh/Z1_developer/sdk_operation) for SDK setup and hardware connection.
+
+~~~bash
+# Terminal 1 (adjust the controller installation path)
+cd ~/z1_controller/build
+./z1_ctrl
+# Terminal 2 (with ROS and the compatible SDK environment configured)
+cd ~/MCN_ComputedTorque/scripts
+python3 MCN_CT_lowcmd_real.py --dt 0.005
+~~~
+For the built-in-controller baseline, run `python3 MCN_CT_highcmd_real.py --dt 0.005` separately in Terminal 2.
