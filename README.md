@@ -124,7 +124,9 @@ The first two commands are separate Gazebo runs with a requested 200 Hz period (
 | C++ | 5.083 ms | 196.7 Hz | 0.078 ms |
 
 These are full control-loop measurements, not a standalone dynamics benchmark. The script uses time.perf_counter() around each complete iteration, including rate.sleep(), and times the MCN calculation separately. The requested 200 Hz is a target; the C++ run averaged 196.7 Hz. CSV timestamps use ROS/Gazebo time; the console's actual loop dt avg is the relevant wall-clock performance measure.
+With the same controller, gains and trajectory in Gazebo, the Python backend could not keep up with the 5 ms control period: joints 2–4 oscillated and their torque commands repeatedly hit the limits, while the C++ backend tracked the reference smoothly.
 
+![Gazebo tracking with the Python and C++ backends](results/figures/gazebo_python_vs_cpp.png)
 The older MCN_CT.py used automatic backend selection and wrote MCN_CT_tracking_tau.csv by default. MCN_CT_backend_compare.py uses the same controller and dynamics calculations but requires an explicit --backend python or --backend cpp, so the two implementations can be timed separately. Both versions measure full-loop and MCN calculation time; the comparison version did not introduce the timing instrumentation. The current MCN_CT.py also accepts --backend and writes a backend-specific CSV name by default.
 
 The third command, compare_mcn_pinocchio.py --samples 50, draws 50 random joint positions, velocities and accelerations within the configured ranges. It compares my hand-derived six-DOF POE/Lie-group MCN dynamics (Python and C++) with Pinocchio using the external z1_controller/config/z1.urdf. The results below are the maximum absolute elementwise differences across the 50 tested states:
